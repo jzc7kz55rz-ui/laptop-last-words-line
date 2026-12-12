@@ -1,25 +1,26 @@
-import os
+"""Record a dying laptop's final line."""
 
-ENTRY = "Tell my charger I loved it; I died as I lived — overheating with 47 tabs open and one unsaved masterpiece."
-MAX_CHARS = 120  # the gate accepts 1..120 characters
+from pathlib import Path
+
+EPITAPH = "Tell my charger I loved it; I died as I lived — overheating with 47 tabs open and one unsaved masterpiece."
+LIMIT = 120
 
 
-def entry_text():
-    text = ENTRY.strip()
-    assert 1 <= len(text) <= MAX_CHARS, "entry must fit the gate"
+def checked_epitaph():
+    text = EPITAPH.strip()
+    if not 1 <= len(text) <= LIMIT:
+        raise ValueError("epitaph must fit the gate")
     return text
 
 
-def main():
-    out_dir = "/output"
+def record():
+    stone = Path("/output/entry.txt")
     try:
-        os.makedirs(out_dir, exist_ok=True)
-        path = os.path.join(out_dir, "entry.txt")
+        stone.parent.mkdir(parents=True, exist_ok=True)
     except OSError:
-        path = "entry.txt"
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(entry_text())
+        stone = Path("entry.txt")
+    stone.write_text(checked_epitaph(), encoding="utf-8")
 
 
 if __name__ == "__main__":
-    main()
+    record()
